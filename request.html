@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ВашДом — Заявка</title>
+
+  <link rel="stylesheet" href="site.css" />
+
+  <style>
+    .hero{
+      border: 1px solid rgba(234,255,245,.14);
+      background:
+        radial-gradient(900px 420px at 18% 12%, rgba(47,227,164,.14), transparent 60%),
+        radial-gradient(900px 420px at 82% 78%, rgba(47,227,164,.10), transparent 60%),
+        rgba(10,20,16,.38);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+    }
+    .hero h1{ margin:0 0 8px 0; font-size:28px; font-weight:900; }
+    .hero p{ margin:0; color: rgba(234,255,245,.78); line-height: 1.55; }
+
+    .grid{
+      margin-top: 16px;
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 16px;
+      align-items:start;
+    }
+    @media (max-width: 980px){
+      .grid{ grid-template-columns: 1fr; }
+    }
+
+    .card{
+      border: 1px solid rgba(234,255,245,.14);
+      background: rgba(0,0,0,.18);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.22);
+    }
+    .card h2{
+      margin: 0 0 12px 0;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .form{
+      display:grid;
+      gap: 12px;
+    }
+    .row2{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 720px){
+      .row2{ grid-template-columns: 1fr; }
+    }
+
+    .field span{
+      display:block;
+      font-size: 12px;
+      color: rgba(234,255,245,.72);
+      margin-bottom: 6px;
+    }
+    .field input,
+    .field select,
+    .field textarea{
+      width:100%;
+      border-radius: 12px;
+      border: 1px solid rgba(234,255,245,.18);
+      background: rgba(255,255,255,.06);
+      color: rgba(234,255,245,.96);
+      padding: 10px 12px;
+      outline:none;
+    }
+    .field input, .field select{ height: 42px; }
+    .field textarea{ min-height: 96px; resize: vertical; }
+    .field select option{ color:#111; } /* чтобы список был читаемым */
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus{
+      border-color: rgba(47,227,164,.55);
+      box-shadow: 0 0 0 3px rgba(47,227,164,.14);
+    }
+
+    .chips{
+      display:flex;
+      gap: 8px;
+      flex-wrap:wrap;
+      margin-top: 2px;
+    }
+    .chip{
+      display:flex;
+      align-items:center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 8px 10px;
+      border: 1px solid rgba(234,255,245,.14);
+      background: rgba(255,255,255,.05);
+      color: rgba(234,255,245,.85);
+      font-size: 13px;
+      cursor:pointer;
+      user-select:none;
+    }
+    .chip input{ accent-color: rgba(47,227,164,.95); }
+
+    .divider{
+      height: 1px;
+      background: rgba(234,255,245,.10);
+      margin: 6px 0;
+    }
+
+    .actions{
+      display:flex;
+      gap: 10px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+      margin-top: 4px;
+    }
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(47,227,164,.40);
+      background: rgba(47,227,164,.16);
+      color: rgba(234,255,245,.96);
+      font-weight: 900;
+      text-decoration:none;
+      cursor:pointer;
+      white-space:nowrap;
+    }
+    .btn:hover{ background: rgba(47,227,164,.22); }
+
+    .btn.secondary{
+      border: 1px solid rgba(234,255,245,.18);
+      background: rgba(255,255,255,.06);
+      color: rgba(234,255,245,.88);
+    }
+    .btn.secondary:hover{ background: rgba(255,255,255,.09); }
+
+    .note{
+      font-size: 12px;
+      color: rgba(234,255,245,.70);
+      line-height: 1.45;
+    }
+
+    .side{
+      display:grid;
+      gap: 12px;
+    }
+    .steps{
+      display:grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style:none;
+    }
+    .step{
+      display:flex;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(234,255,245,.10);
+      background: rgba(255,255,255,.05);
+      align-items:flex-start;
+    }
+    .num{
+      width: 26px;
+      height: 26px;
+      border-radius: 10px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight: 900;
+      color: rgba(234,255,245,.95);
+      border: 1px solid rgba(47,227,164,.35);
+      background: rgba(47,227,164,.12);
+      flex: 0 0 auto;
+    }
+    .step b{ display:block; margin-bottom: 2px; }
+    .step span{ color: rgba(234,255,245,.78); line-height: 1.45; }
+
+    .mini-card{
+      border-radius: 18px;
+      border: 1px solid rgba(234,255,245,.14);
+      background: rgba(0,0,0,.18);
+      padding: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.20);
+    }
+    .mini-card h3{ margin:0 0 6px 0; font-size: 14px; font-weight: 900; }
+    .mini-card p{ margin:0; color: rgba(234,255,245,.78); font-size: 13px; line-height: 1.55; }
+
+    .alert{
+      display:none;
+      margin-top: 10px;
+      border-radius: 16px;
+      border: 1px solid rgba(47,227,164,.35);
+      background: rgba(47,227,164,.12);
+      padding: 12px;
+      color: rgba(234,255,245,.92);
+      line-height: 1.5;
+    }
+    .alert strong{ font-weight: 900; }
+    .error{
+      display:none;
+      margin-top: 10px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,120,120,.35);
+      background: rgba(255,120,120,.10);
+      padding: 12px;
+      color: rgba(234,255,245,.92);
+      line-height: 1.5;
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="wrap topbar__inner">
+      <div class="brand">
+        <div class="brand__logo">ВД</div>
+        <div>
+          <div class="brand__name">ВашДом</div>
+          <div class="brand__tag">Заявка</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <a href="index.html">Главная</a>
+        <a href="about.html">О компании</a>
+        <a href="projects.html">Проекты</a>
+        <a href="house3d.html">3D калькулятор</a>
+        <a href="reviews.html">Отзывы</a>
+        <a href="request.html">Заявка</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="wrap">
+      <section class="hero">
+        <h1>Оставить заявку</h1>
+        <p>
+          Заполните форму — мы уточним вводные, предложим технологию и подготовим предварительную смету.
+          Обычно отвечаем в течение рабочего дня.
+        </p>
+      </section>
+
+      <section class="grid">
+        <div class="card">
+          <h2>Ваши данные и параметры</h2>
+
+          <form class="form" id="requestForm" novalidate>
+            <div class="row2">
+              <label class="field">
+                <span>Имя *</span>
+                <input name="name" type="text" placeholder="Например: Алексей" required />
+              </label>
+
+              <label class="field">
+                <span>Телефон *</span>
+                <input name="phone" type="tel" placeholder="+7 (___) ___-__-__" required />
+              </label>
+            </div>
+
+            <div class="row2">
+              <label class="field">
+                <span>E-mail</span>
+                <input name="email" type="email" placeholder="example@mail.ru" />
+              </label>
+
+              <label class="field">
+                <span>Город / регион</span>
+                <input name="region" type="text" placeholder="Например: Московская область" />
+              </label>
+            </div>
+
+            <div class="row2">
+              <label class="field">
+                <span>Площадь дома (м²)</span>
+                <input name="area" type="number" min="40" max="400" step="5" placeholder="Например: 120" />
+              </label>
+
+              <label class="field">
+                <span>Этажность</span>
+                <select name="floors">
+                  <option value="1">1 этаж</option>
+                  <option value="1.5">1.5 этажа (мансарда)</option>
+                  <option value="2">2 этажа</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Предпочтительная технология</span>
+              <select name="tech">
+                <option value="any">Подскажите оптимальный вариант</option>
+                <option value="aerated">Газобетон</option>
+                <option value="brick">Кирпич</option>
+                <option value="frame">Каркас</option>
+                <option value="timber">Брус</option>
+                <option value="stone">Камень</option>
+              </select>
+            </label>
+
+            <div class="row2">
+              <label class="field">
+                <span>Срок начала работ</span>
+                <select name="start">
+                  <option value="soon">В ближайший месяц</option>
+                  <option value="season">В этом сезоне</option>
+                  <option value="later">Позже / планирую</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Бюджет (примерно)</span>
+                <select name="budget">
+                  <option value="up_to_3">до 3 млн ₽</option>
+                  <option value="3_5">3–5 млн ₽</option>
+                  <option value="5_8">5–8 млн ₽</option>
+                  <option value="8_plus">от 8 млн ₽</option>
+                  <option value="unknown">Пока не знаю</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="field">
+              <span>Интересуют этапы</span>
+              <div class="chips">
+                <label class="chip"><input type="checkbox" name="stages" value="project" />Проект</label>
+                <label class="chip"><input type="checkbox" name="stages" value="foundation" />Фундамент</label>
+                <label class="chip"><input type="checkbox" name="stages" value="box" />Коробка</label>
+                <label class="chip"><input type="checkbox" name="stages" value="roof" />Кровля</label>
+                <label class="chip"><input type="checkbox" name="stages" value="engineering" />Инженерия</label>
+                <label class="chip"><input type="checkbox" name="stages" value="finish" />Отделка</label>
+              </div>
+            </div>
+
+            <label class="field">
+              <span>Комментарий</span>
+              <textarea name="comment" placeholder="Напишите: участок/геология, пожелания по планировке, наличие проекта, что важно по срокам и материалам..."></textarea>
+            </label>
+
+            <div class="divider"></div>
+
+            <div class="actions">
+              <button class="btn" type="submit">Отправить заявку</button>
+              <button class="btn secondary" type="button" id="fillDemo">Заполнить пример</button>
+            </div>
+
+            <div class="note">
+              Отправка работает локально (без сервера): мы покажем подтверждение и сохраним черновик в браузере.
+              Для реальной отправки на почту/CRM нужна серверная часть или сервис форм.
+            </div>
+
+            <div class="error" id="errBox">
+              <strong>Проверьте форму:</strong> заполните обязательные поля (имя и телефон).
+            </div>
+
+            <div class="alert" id="okBox">
+              <strong>Заявка принята.</strong> Мы свяжемся с вами для уточнения деталей и подготовим предварительный расчёт.
+            </div>
+          </form>
+        </div>
+
+        <aside class="side">
+          <div class="card">
+            <h2>Что будет дальше</h2>
+            <ol class="steps">
+              <li class="step">
+                <div class="num">1</div>
+                <div>
+                  <b>Уточняем вводные</b>
+                  <span>Площадь, технология, сроки, особенности участка и ваши приоритеты.</span>
+                </div>
+              </li>
+              <li class="step">
+                <div class="num">2</div>
+                <div>
+                  <b>Предлагаем решение</b>
+                  <span>Подбираем проект/планировку и конструктив под бюджет и эксплуатацию.</span>
+                </div>
+              </li>
+              <li class="step">
+                <div class="num">3</div>
+                <div>
+                  <b>Готовим расчёт</b>
+                  <span>Предварительная смета и состав работ. Обсуждаем варианты комплектации.</span>
+                </div>
+              </li>
+              <li class="step">
+                <div class="num">4</div>
+                <div>
+                  <b>Старт работ</b>
+                  <span>Фиксируем договор, график этапов, контроль качества и отчётность.</span>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <div class="mini-card">
+            <h3>Совет</h3>
+            <p>
+              Если у вас уже есть проект или картинки-референсы — укажите это в комментарии.
+              Так мы быстрее поймём задачи и точнее подготовим расчёт.
+            </p>
+          </div>
+
+          <div class="mini-card">
+            <h3>Быстрый расчёт</h3>
+            <p>
+              Можно сначала прикинуть стоимость в разделе <b>3D калькулятор</b>, а затем отправить заявку с выбранными параметрами.
+            </p>
+          </div>
+        </aside>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer__inner">
+      <div class="muted">© <span data-year></span> ВашДом</div>
+      <div class="muted">Заявка</div>
+    </div>
+  </footer>
+
+  <script src="site.js"></script>
+
+  <script>
+    (function(){
+      const form = document.getElementById('requestForm');
+      const okBox = document.getElementById('okBox');
+      const errBox = document.getElementById('errBox');
+      const fillDemo = document.getElementById('fillDemo');
+
+      // year
+      document.querySelectorAll("[data-year]").forEach(n => n.textContent = new Date().getFullYear());
+
+      // restore draft
+      try{
+        const draft = JSON.parse(localStorage.getItem('vashdom_request_draft') || 'null');
+        if (draft){
+          Array.from(form.elements).forEach(el => {
+            if (!el.name) return;
+            if (el.type === 'checkbox'){
+              const arr = draft[el.name];
+              if (Array.isArray(arr)) el.checked = arr.includes(el.value);
+            } else if (draft[el.name] != null){
+              el.value = draft[el.name];
+            }
+          });
+        }
+      }catch(e){}
+
+      // save draft on input
+      form.addEventListener('input', () => {
+        const data = {};
+        Array.from(form.elements).forEach(el => {
+          if (!el.name) return;
+          if (el.type === 'checkbox'){
+            if (!Array.isArray(data[el.name])) data[el.name] = [];
+            if (el.checked) data[el.name].push(el.value);
+          } else {
+            data[el.name] = el.value;
+          }
+        });
+        try{ localStorage.setItem('vashdom_request_draft', JSON.stringify(data)); }catch(e){}
+      });
+
+      function show(el){
+        el.style.display = 'block';
+      }
+      function hide(el){
+        el.style.display = 'none';
+      }
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        hide(okBox);
+        hide(errBox);
+
+        const name = (form.elements['name'].value || '').trim();
+        const phone = (form.elements['phone'].value || '').trim();
+
+        if (!name || !phone){
+          show(errBox);
+          return;
+        }
+
+        // локальное подтверждение (без сервера)
+        show(okBox);
+
+        // можно очищать черновик после "отправки"
+        // localStorage.removeItem('vashdom_request_draft');
+      });
+
+      fillDemo.addEventListener('click', () => {
+        form.elements['name'].value = "Алексей";
+        form.elements['phone'].value = "+7 (900) 123-45-67";
+        form.elements['email'].value = "alexey@mail.ru";
+        form.elements['region'].value = "Московская область";
+        form.elements['area'].value = "120";
+        form.elements['floors'].value = "1.5";
+        form.elements['tech'].value = "aerated";
+        form.elements['start'].value = "season";
+        form.elements['budget'].value = "5_8";
+        form.elements['comment'].value =
+          "Участок ровный, хотим 3 спальни и кухню-гостиную. Рассматриваем газобетон, нужна предварительная смета и сроки. Интересует кровля и инженерия.";
+        // чекбоксы
+        Array.from(form.elements).forEach(el => {
+          if (el.type === 'checkbox' && el.name === 'stages'){
+            el.checked = ['foundation','box','roof','engineering'].includes(el.value);
+          }
+        });
+        form.dispatchEvent(new Event('input'));
+      });
+    })();
+  </script>
+</body>
+</html>

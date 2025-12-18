@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ВашДом — 3D калькулятор</title>
+  <link rel="stylesheet" href="site.css" />
+  <link rel="stylesheet" href="house3d.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar__inner">
+      <div class="brand">
+        <div class="brand__logo">ВД</div>
+        <div>
+          <div class="brand__name">ВашДом</div>
+          <div class="brand__tag">3D калькулятор</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <a href="index.html">Главная</a>
+        <a href="about.html">О компании</a>
+        <a href="projects.html">Проекты</a>
+        <a href="house3d.html">3D калькулятор</a>
+        <a href="reviews.html">Отзывы</a>
+        <a href="request.html">Заявка</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="wrap">
+      <div class="section__head">
+        <h1>3D калькулятор</h1>
+        <p class="muted">Выберите стены/фундамент/крышу — модель меняется и пересчитывается стоимость.</p>
+      </div>
+
+      <div class="grid">
+        <aside class="panel">
+          <h3>Параметры</h3>
+
+          <div class="field">
+            <label for="area">Площадь (м²)</label>
+            <input id="area" type="number" min="20" max="400" step="1" value="90" />
+            <div class="hint muted">Размер дома в 3D меняется автоматически.</div>
+          </div>
+
+          <div class="field">
+            <label for="wallHeight">Высота стен (м)</label>
+            <input id="wallHeight" type="number" min="2.2" max="4.0" step="0.1" value="2.8" />
+          </div>
+
+          <div class="field">
+            <label for="wallMaterial">Материал стен</label>
+            <select id="wallMaterial"></select>
+            <div class="hint muted" id="wallHint"></div>
+          </div>
+
+          <div class="field">
+            <label for="foundation">Фундамент</label>
+            <select id="foundation"></select>
+            <div class="hint muted" id="foundationHint"></div>
+          </div>
+
+          <div class="field">
+            <label for="roof">Крыша</label>
+            <select id="roof"></select>
+            <div class="hint muted" id="roofHint"></div>
+          </div>
+
+          <div class="field">
+            <label for="quality">Отделка</label>
+            <select id="quality">
+              <option value="base">Базовая</option>
+              <option value="standard" selected>Стандарт</option>
+              <option value="premium">Премиум</option>
+            </select>
+            <div class="hint muted">Коэффициент к итоговой стоимости.</div>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn--primary" id="reset" type="button">Сбросить</button>
+            <a class="btn btn--ghost" href="request.html">Оставить заявку</a>
+          </div>
+
+          <div class="small muted" style="margin-top:12px;">
+            Управление 3D: ЛКМ — вращение, колесо — масштаб.
+          </div>
+        </aside>
+
+        <section class="viewer">
+          <div class="viewer__top">
+            <div>
+              <div class="viewer__title">3D-превью</div>
+              <div class="viewer__subtitle">Двускатная (бордовая) или плоская (серая)</div>
+            </div>
+            <div class="badge" id="livePrice">—</div>
+          </div>
+
+          <div class="stage" id="stage">
+            <div class="floor"></div>
+
+            <div class="house" id="house" data-wall="aerated" data-foundation="strip" data-roof="gable">
+              <!-- Фундамент -->
+              <div class="boxWrap foundationWrap">
+                <div class="box box--foundation">
+                  <div class="box__face box__face--front"></div>
+                  <div class="box__face box__face--back"></div>
+                  <div class="box__face box__face--left"></div>
+                  <div class="box__face box__face--right"></div>
+                  <div class="box__face box__face--top"></div>
+                  <div class="box__face box__face--bottom"></div>
+                </div>
+              </div>
+
+              <!-- Стены -->
+              <div class="boxWrap wallsWrap">
+                <div class="box box--walls">
+                  <div class="box__face box__face--front">
+                    <div class="door"></div>
+                    <div class="window w1"></div>
+                    <div class="window w2"></div>
+                  </div>
+                  <div class="box__face box__face--back"></div>
+                  <div class="box__face box__face--left"></div>
+                  <div class="box__face box__face--right"></div>
+                  <div class="box__face box__face--top"></div>
+                  <div class="box__face box__face--bottom"></div>
+                </div>
+              </div>
+
+              <!-- Крыша -->
+              <div class="boxWrap roofWrap">
+                <!-- Плоская -->
+                <div class="roofBoxWrap">
+                  <div class="box box--roof">
+                    <div class="box__face box__face--front"></div>
+                    <div class="box__face box__face--back"></div>
+                    <div class="box__face box__face--left"></div>
+                    <div class="box__face box__face--right"></div>
+                    <div class="box__face box__face--top"></div>
+                    <div class="box__face box__face--bottom"></div>
+                  </div>
+                </div>
+
+                <!-- Двускатная -->
+                <div class="roofGable">
+                  <div class="gableEnd gableEnd--front"></div>
+                  <div class="gableEnd gableEnd--back"></div>
+                  <div class="slope slope--left"><div class="slopePlane"></div></div>
+                  <div class="slope slope--right"><div class="slopePlane"></div></div>
+                  <div class="ridge"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="calc">
+            <h3>Расчёт</h3>
+            <div class="calc__grid">
+              <div class="kpi">
+                <div class="kpi__label">Стены</div>
+                <div class="kpi__value" id="costWalls">—</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi__label">Фундамент</div>
+                <div class="kpi__value" id="costFoundation">—</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi__label">Крыша</div>
+                <div class="kpi__value" id="costRoof">—</div>
+              </div>
+              <div class="kpi kpi--total">
+                <div class="kpi__label">Итого</div>
+                <div class="kpi__value" id="costTotal">—</div>
+              </div>
+            </div>
+            <div class="small muted" id="calcNotes"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer__inner">
+      <div class="muted">© <span data-year></span> ВашДом</div>
+      <div class="muted">3D калькулятор • Ориентировочная стоимость</div>
+    </div>
+  </footer>
+
+  <script src="site.js"></script>
+  <script src="house3d.js"></script>
+</body>
+</html>

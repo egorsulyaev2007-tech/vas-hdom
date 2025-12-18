@@ -1,0 +1,309 @@
+/* house3d.css — только 3D/калькулятор */
+
+:root{
+  --foundationColor:#2c3b35;
+  --roofColor:#7a1f2a; /* по умолчанию бордовая */
+  --wallTexture:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.02));
+
+  /* geometry defaults (JS меняет на #house) */
+  --houseW:220px;
+  --houseD:200px;
+  --wallH:150px;
+  --foundationH:44px;
+  --roofT:18px;
+
+  --rotX:-18deg;
+  --rotY:28deg;
+  --zoom:1;
+}
+
+/* ВЫПАДАЮЩИЕ СПИСКИ — ЧЁРНЫЙ ТЕКСТ (как вы просили) */
+.panel select{
+  background: rgba(234,255,245,.94);
+  color:#0b0f17;
+  border-color: rgba(234,255,245,.35);
+}
+.panel select:focus{
+  border-color: rgba(47,227,164,.65);
+  box-shadow: 0 0 0 3px rgba(47,227,164,.18);
+}
+.panel option{ color:#0b0f17; }
+
+/* Viewer wrapper */
+.viewer{
+  border:1px solid var(--line, rgba(234,255,245,.12));
+  border-radius: 18px;
+  background: rgba(10, 34, 25, .62);
+  box-shadow: 0 18px 40px rgba(0,0,0,.40);
+  padding:16px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.viewer__top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+.viewer__title{font-weight:950;}
+.viewer__subtitle{font-size:13px;margin-top:2px;color:var(--muted, rgba(234,255,245,.72));}
+
+.badge{
+  padding:10px 12px;
+  border-radius:999px;
+  border:1px solid rgba(47,227,164,.35);
+  background: rgba(47,227,164,.10);
+  font-weight:950;
+  white-space:nowrap;
+}
+
+.stage{
+  height:420px;
+  border-radius:16px;
+  border:1px solid var(--line, rgba(234,255,245,.12));
+  background:
+    radial-gradient(700px 300px at 30% 0%, rgba(47,227,164,.18), transparent 55%),
+    radial-gradient(700px 300px at 80% 15%, rgba(32,185,131,.12), transparent 55%),
+    rgba(0,0,0,.16);
+  overflow:hidden;
+  position:relative;
+  perspective:900px;
+  cursor:grab;
+}
+.stage:active{cursor:grabbing;}
+
+.floor{
+  position:absolute;
+  left:50%;top:72%;
+  width:640px;height:360px;
+  transform:translate(-50%,-50%) rotateX(75deg);
+  background:
+    radial-gradient(closest-side, rgba(255,255,255,.10), transparent 70%),
+    linear-gradient(0deg, rgba(255,255,255,.03), rgba(255,255,255,0));
+  border:1px solid rgba(234,255,245,.10);
+  border-radius:999px;
+  filter:blur(.2px);
+}
+
+/* 3D дом */
+.house{
+  position:absolute;
+  left:50%;
+  top:62%;
+  transform-style:preserve-3d;
+  transform:
+    translate(-50%,-50%)
+    rotateX(var(--rotX))
+    rotateY(var(--rotY))
+    scale(var(--zoom));
+}
+
+.boxWrap{position:absolute;left:0;top:0;transform-style:preserve-3d;}
+.foundationWrap{transform:translate3d(0, calc(var(--foundationH) / 2), 0);}
+.wallsWrap{transform:translate3d(0, calc(var(--wallH) / -2), 0);}
+
+/* крыша сидит на верхе стен */
+.roofWrap{
+  transform:translate3d(0, calc(var(--wallH) * -1), 0);
+  pointer-events:none;
+  transform-style:preserve-3d;
+}
+
+/* крыши: только flat + gable */
+.house[data-roof="flat"] .roofBoxWrap{display:block;}
+.house[data-roof="flat"] .roofGable{display:none;}
+.house[data-roof="gable"] .roofBoxWrap{display:none;}
+.house[data-roof="gable"] .roofGable{display:block;}
+
+.box{
+  --w:var(--houseW);
+  --h:var(--wallH);
+  --d:var(--houseD);
+  position:absolute;left:0;top:0;
+  transform-style:preserve-3d;
+}
+.box--foundation{--h:var(--foundationH);}
+.box--roof{--w:var(--houseW);--d:var(--houseD);--h:var(--roofT);}
+
+.roofBoxWrap{transform-style:preserve-3d;transform:translate3d(0, calc(var(--roofT) / -2), 0);}
+
+.box__face{
+  position:absolute;
+  left:50%;top:50%;
+  backface-visibility:hidden;
+  border:1px solid rgba(255,255,255,.12);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);
+  transform-style:preserve-3d;
+}
+.box__face--front,.box__face--back{width:var(--w);height:var(--h);}
+.box__face--front{transform:translate(-50%,-50%) translateZ(calc(var(--d) / 2));}
+.box__face--back{transform:translate(-50%,-50%) rotateY(180deg) translateZ(calc(var(--d) / 2));}
+
+.box__face--left,.box__face--right{width:var(--d);height:var(--h);}
+.box__face--left{transform:translate(-50%,-50%) rotateY(-90deg) translateZ(calc(var(--w) / 2));}
+.box__face--right{transform:translate(-50%,-50%) rotateY(90deg) translateZ(calc(var(--w) / 2));}
+
+.box__face--top,.box__face--bottom{width:var(--w);height:var(--d);}
+.box__face--top{transform:translate(-50%,-50%) rotateX(90deg) translateZ(calc(var(--h) / 2));}
+.box__face--bottom{transform:translate(-50%,-50%) rotateX(-90deg) translateZ(calc(var(--h) / 2));}
+
+/* материалы */
+.box--foundation .box__face{
+  background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(0,0,0,.18));
+}
+.box--foundation .box__face::before{
+  content:"";position:absolute;inset:0;
+  background:var(--foundationColor);
+  opacity:.92;mix-blend-mode:multiply;
+}
+.box--walls .box__face{background:var(--wallTexture);}
+
+/* крыша использует --roofColor */
+.box--roof .box__face{
+  background:linear-gradient(180deg, rgba(255,255,255,.10), rgba(0,0,0,.22));
+}
+.box--roof .box__face::before{
+  content:"";position:absolute;inset:0;
+  background:var(--roofColor);
+  opacity:.92;mix-blend-mode:multiply;
+}
+
+.door{
+  position:absolute;
+  width:42px;height:68px;
+  left:calc(50% - 21px);
+  bottom:0;
+  background:linear-gradient(180deg, rgba(3,17,12,.55), rgba(3,17,12,.92));
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:8px;
+}
+.window{
+  position:absolute;
+  width:44px;height:34px;
+  top:34px;
+  background:linear-gradient(180deg, rgba(47,227,164,.35), rgba(47,227,164,.10));
+  border:1px solid rgba(255,255,255,.18);
+  border-radius:8px;
+}
+.window.w1{left:24px;}
+.window.w2{right:24px;}
+
+/* Двускатная: лежит на стене и на коньке */
+.roofGable{
+  position:absolute;left:0;top:0;
+  transform-style:preserve-3d;
+
+  --roofOHX: 0px;   /* боковой свес выключен */
+  --roofOHZ: 10px;  /* свес по глубине */
+
+  --roofAngle: 35deg;
+  --tanA: 0.7002075382;
+  --secA: 1.220774588;
+
+  --halfW: calc((var(--houseW) / 2) + var(--roofOHX));
+  --gableW: calc(var(--houseW) + (var(--roofOHX) * 2));
+  --roofDepth: calc(var(--houseD) + (var(--roofOHZ) * 2));
+
+  --roofRise: calc(var(--halfW) * var(--tanA));
+  --slopeLen: calc(var(--halfW) * var(--secA));
+}
+
+.gableEnd{
+  position:absolute;
+  left:50%;
+  top:calc(var(--roofRise) * -1);
+  width:var(--gableW);
+  height:var(--roofRise);
+  transform-style:preserve-3d;
+  transform:translateX(-50%);
+  border:1px solid rgba(255,255,255,.12);
+  background:linear-gradient(180deg, rgba(255,255,255,.10), rgba(0,0,0,.18));
+  clip-path:polygon(0 100%, 50% 0, 100% 100%);
+}
+.gableEnd::before{
+  content:"";position:absolute;inset:0;
+  background:var(--roofColor);
+  opacity:.92;mix-blend-mode:multiply;
+}
+.gableEnd--front{transform:translateX(-50%) translateZ(calc((var(--houseD) / 2) + var(--roofOHZ)));}
+.gableEnd--back{transform:translateX(-50%) rotateY(180deg) translateZ(calc((var(--houseD) / 2) + var(--roofOHZ)));}
+
+.slope{position:absolute;top:0;transform-style:preserve-3d;}
+.slope--left{left:calc(var(--halfW) * -1);}
+.slope--right{left:var(--halfW);}
+
+.slopePlane{
+  position:absolute;
+  bottom:0;
+  width:var(--roofDepth);
+  height:var(--slopeLen);
+  left:calc(var(--roofDepth) / -2);
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:12px;
+  background:linear-gradient(180deg, rgba(255,255,255,.12), rgba(0,0,0,.22));
+  transform-style:preserve-3d;
+}
+.slopePlane::before{
+  content:"";position:absolute;inset:0;
+  background:var(--roofColor);
+  opacity:.92;mix-blend-mode:multiply;
+  border-radius:12px;
+}
+.slope--left  .slopePlane{transform-origin:0% 100%;transform:rotateZ(var(--roofAngle)) rotateY(90deg);}
+.slope--right .slopePlane{transform-origin:100% 100%;transform:rotateZ(calc(var(--roofAngle) * -1)) rotateY(-90deg);}
+
+.ridge{
+  position:absolute;
+  left:50%;
+  top:calc(var(--roofRise) * -1 - 6px);
+  width:var(--roofDepth);
+  height:12px;
+  transform:translateX(-50%) rotateY(90deg);
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.10);
+}
+.ridge::before{
+  content:"";position:absolute;inset:0;
+  background:var(--roofColor);
+  opacity:.75;mix-blend-mode:multiply;
+  border-radius:999px;
+}
+
+/* МАТЕРИАЛЫ СТЕН — КАК РАНЬШЕ */
+.house[data-wall="brick"]{
+  --wallTexture:
+    repeating-linear-gradient(0deg, rgba(0,0,0,.12) 0 2px, transparent 2px 22px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.10) 0 2px, transparent 2px 58px),
+    linear-gradient(180deg, rgba(255,255,255,.10), rgba(0,0,0,.10)),
+    linear-gradient(0deg, #b5523a, #a04431);
+}
+.house[data-wall="aerated"]{
+  --wallTexture:
+    repeating-linear-gradient(0deg, rgba(0,0,0,.08) 0 1px, transparent 1px 18px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.06) 0 1px, transparent 1px 28px),
+    linear-gradient(180deg, rgba(255,255,255,.10), rgba(0,0,0,.06)),
+    linear-gradient(0deg, #d9d6cf, #cfcac0);
+}
+.house[data-wall="timber"]{
+  --wallTexture:
+    repeating-linear-gradient(0deg, rgba(0,0,0,.14) 0 2px, transparent 2px 18px),
+    linear-gradient(90deg, rgba(255,255,255,.06), rgba(0,0,0,.12)),
+    linear-gradient(0deg, #b98a57, #a87846);
+}
+.house[data-wall="frame"]{
+  --wallTexture:
+    repeating-linear-gradient(45deg, rgba(0,0,0,.10) 0 8px, transparent 8px 18px),
+    linear-gradient(180deg, rgba(255,255,255,.08), rgba(0,0,0,.08)),
+    linear-gradient(0deg, #cdb7a0, #bca58e);
+}
+
+/* калькулятор */
+.calc{border-top:1px solid var(--line, rgba(234,255,245,.12));padding-top:12px;}
+.calc h3{margin:0 0 10px;}
+.calc__grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.kpi{border:1px solid var(--line, rgba(234,255,245,.12));border-radius:16px;background:rgba(255,255,255,.03);padding:12px;}
+.kpi__label{font-size:12px;color:rgba(234,255,245,.72);}
+.kpi__value{margin-top:6px;font-size:18px;font-weight:950;}
+.kpi--total{border-color:rgba(47,227,164,.35);}
+
+@media (max-width:980px){
+  .stage{height:360px;}
+  .calc__grid{grid-template-columns:1fr 1fr;}
+}

@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ВашДом — Отзывы</title>
+
+  <link rel="stylesheet" href="site.css" />
+
+  <style>
+    /* Reviews page styling (в зелёной стилистике сайта) */
+    .hero{
+      border: 1px solid rgba(234,255,245,.14);
+      background:
+        radial-gradient(900px 420px at 18% 12%, rgba(47,227,164,.14), transparent 60%),
+        radial-gradient(900px 420px at 82% 78%, rgba(47,227,164,.10), transparent 60%),
+        rgba(10,20,16,.38);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+    }
+    .hero h1{ margin:0 0 8px 0; font-size:28px; font-weight:900; }
+    .hero p{ margin:0; color: rgba(234,255,245,.78); line-height: 1.55; }
+
+    .top-grid{
+      margin-top: 16px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+    @media (max-width: 980px){
+      .top-grid{ grid-template-columns: 1fr; }
+    }
+
+    .card{
+      border: 1px solid rgba(234,255,245,.14);
+      background: rgba(0,0,0,.18);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.22);
+    }
+    .card h2{ margin:0 0 10px 0; font-size:18px; font-weight:900; }
+    .muted2{ color: rgba(234,255,245,.72); }
+
+    /* Rating summary */
+    .summary{
+      display:flex;
+      gap: 14px;
+      align-items:flex-start;
+      justify-content:space-between;
+      flex-wrap:wrap;
+    }
+    .avg{
+      display:flex;
+      gap: 12px;
+      align-items:center;
+      min-width: 240px;
+    }
+    .avg__num{
+      font-size: 44px;
+      font-weight: 900;
+      letter-spacing: .2px;
+      line-height:1;
+    }
+    .stars{
+      display:flex;
+      gap: 3px;
+      align-items:center;
+      font-size: 16px;
+      line-height:1;
+      color: rgba(47,227,164,.98);
+      text-shadow: 0 0 10px rgba(47,227,164,.20);
+      user-select:none;
+    }
+    .stars .off{ color: rgba(234,255,245,.22); text-shadow:none; }
+    .avg__meta{ margin-top: 4px; font-size: 13px; color: rgba(234,255,245,.76); }
+
+    .bars{
+      flex: 1 1 320px;
+      display:grid;
+      gap: 8px;
+      min-width: 280px;
+    }
+    .bar{
+      display:grid;
+      grid-template-columns: 44px 1fr 52px;
+      gap: 10px;
+      align-items:center;
+      font-size: 13px;
+      color: rgba(234,255,245,.80);
+    }
+    .rail{
+      height: 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(234,255,245,.12);
+      background: rgba(255,255,255,.05);
+      overflow:hidden;
+      position:relative;
+    }
+    .fill{
+      height: 100%;
+      width: var(--w, 50%);
+      background: linear-gradient(90deg, rgba(47,227,164,.92), rgba(47,227,164,.28));
+      border-radius: 999px;
+    }
+
+    /* Tips / trust */
+    .trust{
+      display:grid;
+      gap: 10px;
+    }
+    .trust-item{
+      display:flex;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(234,255,245,.10);
+      background: rgba(255,255,255,.05);
+      align-items:flex-start;
+    }
+    .dot{
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      margin-top: 6px;
+      background: rgba(47,227,164,.95);
+      box-shadow: 0 0 0 3px rgba(47,227,164,.18);
+      flex: 0 0 auto;
+    }
+    .trust-item b{ display:block; margin-bottom: 2px; }
+    .trust-item span{ color: rgba(234,255,245,.78); line-height: 1.45; }
+
+    /* Reviews grid */
+    .controls{
+      margin-top: 16px;
+      display:flex;
+      gap: 10px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .pill-row{
+      display:flex;
+      gap: 8px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    .pill{
+      border-radius: 999px;
+      padding: 8px 12px;
+      border: 1px solid rgba(234,255,245,.14);
+      background: rgba(255,255,255,.05);
+      color: rgba(234,255,245,.85);
+      font-size: 13px;
+      cursor: pointer;
+      user-select:none;
+    }
+    .pill.is-active{
+      border-color: rgba(47,227,164,.45);
+      background: rgba(47,227,164,.14);
+      color: rgba(234,255,245,.95);
+    }
+    .search{
+      flex: 1 1 260px;
+      max-width: 360px;
+      display:flex;
+      gap: 8px;
+      justify-content:flex-end;
+    }
+    .search input{
+      width:100%;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid rgba(234,255,245,.18);
+      background: rgba(255,255,255,.06);
+      color: rgba(234,255,245,.96);
+      padding: 0 12px;
+      outline:none;
+    }
+    .search input:focus{
+      border-color: rgba(47,227,164,.55);
+      box-shadow: 0 0 0 3px rgba(47,227,164,.14);
+    }
+
+    .reviews{
+      margin-top: 12px;
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 1100px){ .reviews{ grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 720px){ .reviews{ grid-template-columns: 1fr; } }
+
+    .review{
+      border-radius: 18px;
+      border: 1px solid rgba(234,255,245,.14);
+      background: rgba(0,0,0,.18);
+      padding: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.20);
+      display:flex;
+      flex-direction:column;
+      gap: 10px;
+      min-height: 210px;
+    }
+    .review__top{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+    }
+    .person{
+      display:flex;
+      gap: 10px;
+      align-items:center;
+      min-width: 0;
+    }
+    .avatar{
+      width: 42px; height: 42px;
+      border-radius: 14px;
+      border: 1px solid rgba(234,255,245,.12);
+      background:
+        radial-gradient(16px 16px at 30% 30%, rgba(47,227,164,.35), transparent 60%),
+        rgba(255,255,255,.06);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight: 900;
+      color: rgba(234,255,245,.92);
+      flex: 0 0 auto;
+      user-select:none;
+    }
+    .who{
+      min-width: 0;
+    }
+    .who b{
+      display:block;
+      font-weight: 900;
+      font-size: 14px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .who span{
+      display:block;
+      font-size: 12px;
+      color: rgba(234,255,245,.70);
+      margin-top: 2px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+
+    .badge{
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(47,227,164,.35);
+      background: rgba(47,227,164,.12);
+      color: rgba(234,255,245,.92);
+      white-space:nowrap;
+      flex: 0 0 auto;
+    }
+
+    .review__stars{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+    }
+    .date{
+      font-size: 12px;
+      color: rgba(234,255,245,.62);
+      white-space:nowrap;
+    }
+
+    .review p{
+      margin: 0;
+      color: rgba(234,255,245,.82);
+      line-height: 1.55;
+      font-size: 13px;
+    }
+
+    .review__meta{
+      margin-top:auto;
+      display:flex;
+      gap: 8px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    .tag{
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(234,255,245,.12);
+      background: rgba(255,255,255,.05);
+      color: rgba(234,255,245,.80);
+    }
+
+    .cta{
+      margin-top: 16px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap: 12px;
+      border-radius: 18px;
+      border: 1px solid rgba(234,255,245,.14);
+      background: rgba(10,20,16,.35);
+      padding: 14px 16px;
+    }
+    .cta h3{ margin:0; font-size:16px; font-weight:900; }
+    .cta p{ margin:4px 0 0 0; color: rgba(234,255,245,.76); font-size:13px; line-height:1.5; }
+    .cta .btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      height: 42px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(47,227,164,.40);
+      background: rgba(47,227,164,.16);
+      color: rgba(234,255,245,.96);
+      font-weight: 800;
+      text-decoration:none;
+      white-space:nowrap;
+    }
+    .cta .btn:hover{ background: rgba(47,227,164,.22); }
+
+    /* hidden by filter/search */
+    .review.is-hidden{ display:none; }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="wrap topbar__inner">
+      <div class="brand">
+        <div class="brand__logo">ВД</div>
+        <div>
+          <div class="brand__name">ВашДом</div>
+          <div class="brand__tag">Отзывы</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <a href="index.html">Главная</a>
+        <a href="about.html">О компании</a>
+        <a href="projects.html">Проекты</a>
+        <a href="house3d.html">3D калькулятор</a>
+        <a href="reviews.html">Отзывы</a>
+        <a href="request.html">Заявка</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="wrap">
+      <section class="hero">
+        <h1>Отзывы клиентов</h1>
+        <p>
+          Мы собираем обратную связь после ключевых этапов и после сдачи объекта.
+          Ниже — реальные впечатления о коммуникации, сроках, качестве и итоговом результате.
+        </p>
+      </section>
+
+      <section class="top-grid">
+        <div class="card">
+          <h2>Общая оценка</h2>
+          <div class="summary">
+            <div class="avg">
+              <div class="avg__num">4.8</div>
+              <div>
+                <div class="stars" aria-label="Средний рейтинг 4.8 из 5">
+                  <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+                </div>
+                <div class="avg__meta">на основе 38 отзывов • обновлено недавно</div>
+              </div>
+            </div>
+
+            <div class="bars" aria-label="Распределение оценок">
+              <div class="bar"><span>5★</span><div class="rail"><div class="fill" style="--w:78%"></div></div><span class="muted2">30</span></div>
+              <div class="bar"><span>4★</span><div class="rail"><div class="fill" style="--w:18%"></div></div><span class="muted2">7</span></div>
+              <div class="bar"><span>3★</span><div class="rail"><div class="fill" style="--w:4%"></div></div><span class="muted2">1</span></div>
+              <div class="bar"><span>2★</span><div class="rail"><div class="fill" style="--w:0%"></div></div><span class="muted2">0</span></div>
+              <div class="bar"><span>1★</span><div class="rail"><div class="fill" style="--w:0%"></div></div><span class="muted2">0</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Что чаще всего отмечают</h2>
+          <div class="trust">
+            <div class="trust-item">
+              <div class="dot"></div>
+              <div><b>Понятная смета</b><span>Стоимость и состав работ фиксируются заранее, без “сюрпризов” в процессе.</span></div>
+            </div>
+            <div class="trust-item">
+              <div class="dot"></div>
+              <div><b>Коммуникация</b><span>Регулярные отчёты, фото этапов и быстрые ответы по вопросам.</span></div>
+            </div>
+            <div class="trust-item">
+              <div class="dot"></div>
+              <div><b>Качество этапов</b><span>Фундамент, коробка и кровля принимаются по чек-листу.</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="controls">
+        <div class="pill-row" aria-label="Фильтры">
+          <div class="pill is-active" data-filter="all">Все</div>
+          <div class="pill" data-filter="5">Только 5★</div>
+          <div class="pill" data-filter="4">4★ и выше</div>
+          <div class="pill" data-filter="term">Сроки</div>
+          <div class="pill" data-filter="quality">Качество</div>
+          <div class="pill" data-filter="service">Сервис</div>
+        </div>
+
+        <div class="search">
+          <input id="searchReviews" type="text" placeholder="Поиск по отзывам (например: кровля, смета, фундамент)..." />
+        </div>
+      </div>
+
+      <section class="reviews" id="reviewsGrid">
+        <!-- 1 -->
+        <article class="review" data-stars="5" data-tags="quality service">
+          <div class="review__top">
+            <div class="person">
+              <div class="avatar">АК</div>
+              <div class="who">
+                <b>Андрей К.</b>
+                <span>Московская область • газобетон</span>
+              </div>
+            </div>
+            <div class="badge">Проверенный заказ</div>
+          </div>
+
+          <div class="review__stars">
+            <div class="stars" aria-label="5 из 5">
+              <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+            </div>
+            <div class="date">12.10.2025</div>
+          </div>
+
+          <p>
+            Понравилось, что смета была понятная, а по изменениям всегда заранее согласовывали цену.
+            Коробку подняли ровно, утепление и узлы показали на фото. В конце прошлись по замечаниям — всё исправили.
+          </p>
+
+          <div class="review__meta">
+            <span class="tag">Качество</span>
+            <span class="tag">Коммуникация</span>
+          </div>
+        </article>
+
+        <!-- 2 -->
+        <article class="review" data-stars="5" data-tags="term service">
+          <div class="review__top">
+            <div class="person">
+              <div class="avatar">НВ</div>
+              <div class="who">
+                <b>Наталья В.</b>
+                <span>Ленинградская область • каркас</span>
+              </div>
+            </div>
+            <div class="badge">Проверенный заказ</div>
+          </div>
+
+          <div class="review__stars">
+            <div class="stars" aria-label="5 из 5">
+              <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+            </div>
+            <div class="date">28.09.2025</div>
+          </div>
+
+          <p>
+            Делали каркасный дом. Больше всего понравилось, что по срокам шли по графику и предупреждали заранее,
+            если из-за погоды переносится этап. Бригада аккуратная, на участке порядок.
+          </p>
+
+          <div class="review__meta">
+            <span class="tag">Сроки</span>
+            <span class="tag">Сервис</span>
+          </div>
+        </article>
+
+        <!-- 3 -->
+        <article class="review" data-stars="5" data-tags="quality">
+          <div class="review__top">
+            <div class="person">
+              <div class="avatar">ДС</div>
+              <div class="who">
+                <b>Дмитрий С.</b>
+                <span>Тула • кирпич</span>
+              </div>
+            </div>
+            <div class="badge">Проверенный заказ</div>
+          </div>
+
+          <div class="review__stars">
+            <div class="stars" aria-label="5 из 5">
+              <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+            </div>
+            <div class="date">02.09.2025</div>
+          </div>
+
+          <p>
+            У нас был сложный участок, переживали за фундамент. Всё объяснили, показали армирование и опалубку,
+            приняли по этапам. Дом выглядит добротно, геометрия стен отличная.
+          </p>
+
+          <div class="review__meta">
+            <span class="tag">Фундамент</span>
+            <span class="tag">Качество</span>
+          </div>
+        </article>
+
+        <!-- 4 -->
+        <article class="review" data-stars="4" data-tags="service">
+          <div class="review__top">
+            <div class="person">
+              <div class="avatar">ЕП</div>
+              <div class="who">
+                <b>Екатерина П.</b>
+                <span>Калуга • брус</span>
+              </div>
+            </div>
+            <div class="badge">Проверенный заказ</div>
+          </div>
+
+          <div class="review__stars">
+            <div class="stars" aria-label="4 из 5">
+              <span>★</span><span>★</span><span>★</span><span>★</span><span class="off">★</span>
+            </div>
+            <div class="date">18.08.2025</div>
+          </div>
+
+          <p>
+            В целом довольны. По одному материалу была замена из-за поставки — предложили альтернативу и пересчитали.
+            Хорошо, что всё фиксировали письменно. Итогом довольны, дом тёплый.
+          </p>
+
+          <div class="review__meta">
+            <span class="tag">Сервис</span>
+            <span class="tag">Смета</span>
+          </div>
+        </article>
+
+        <!-- 5 -->
+        <article class="review" data-stars="5" data-tags="quality term">
+          <div class="review__top">
+            <div class="person">
+              <div class="avatar">МС</div>
+              <div class="who">
+                <b>Максим С.</b>
+                <span>Рязань • газобетон</span>
+              </div>
+            </div>
+            <div class="badge">Проверенный заказ</div>
+          </div>
+
+          <div class="review__stars">
+            <div class="stars" aria-label="5 из 5">
+              <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+            </div>
+            <div class="date">05.07.2025</div>
+          </div>
+
+          <p>
+            Нравится подход: сначала обсудили комплектацию, потом пошли по шагам. По кровле всё сделали аккуратно,
+            узлы показали. Сдача без нервов — заранее подготовили список работ и закрыли всё по пунктам.
+          </p>
+
+          <div class="review__meta">
+            <span class="tag">Качество</span>
+            <span class="tag">Сроки</span>
+          </div>
+        </article>
+
+        <!-- 6 -->
+        <article class="review" data-stars="5" data-tags="service">
+          <div class="review__top">
+            <div class="person">
+              <div class="avatar">ОЛ</div>
+              <div class="who">
+                <b>Ольга Л.</b>
+                <span>Псков • каркас</span>
+              </div>
+            </div>
+            <div class="badge">Проверенный заказ</div>
+          </div>
+
+          <div class="review__stars">
+            <div class="stars" aria-label="5 из 5">
+              <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+            </div>
+            <div class="date">19.06.2025</div>
+          </div>
+
+          <p>
+            Отдельное спасибо за терпение. Я задавала много вопросов, и мне спокойно всё объясняли.
+            По этапам присылали фото, по закупкам — чеки и накладные. Чувствуется, что процесс под контролем.
+          </p>
+
+          <div class="review__meta">
+            <span class="tag">Сервис</span>
+            <span class="tag">Коммуникация</span>
+          </div>
+        </article>
+
+        <!-- 7 -->
+        <article class="review" data-stars="5" data-tags="quality">
+          <div class="review__top">
+            <div class="person">
+              <div class="avatar">ИГ</div>
+              <div class="who">
+                <b>Илья Г.</b>
+                <span>Подольск • кирпич</span>
+              </div>
+            </div>
+            <div class="badge">Проверенный заказ</div>
+          </div>
+
+          <div class="review__stars">
+            <div class="stars" aria-label="5 из 5">
+              <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+            </div>
+            <div class="date">03.05.2025</div>
+          </div>
+
+          <p>
+            Сравнивали несколько компаний. Здесь понравилось, что не обещали “идеально за две недели”,
+            а дали реалистичный план. По качеству кладки вопросов нет, всё ровно, швы аккуратные.
+          </p>
+
+          <div class="review__meta">
+            <span class="tag">Качество</span>
+            <span class="tag">План-график</span>
+          </div>
+        </article>
+
+        <!-- 8 -->
+        <article class="review" data-stars="4" data-tags="term">
+          <div class="review__top">
+            <div class="person">
+              <div class="avatar">СА</div>
+              <div class="who">
+                <b>Сергей А.</b>
+                <span>Тверь • брус</span>
+              </div>
+            </div>
+            <div class="badge">Проверенный заказ</div>
+          </div>
+
+          <div class="review__stars">
+            <div class="stars" aria-label="4 из 5">
+              <span>★</span><span>★</span><span>★</span><span>★</span><span class="off">★</span>
+            </div>
+            <div class="date">14.04.2025</div>
+          </div>
+
+          <p>
+            Небольшая задержка на доставке материалов, но заранее предупредили и сдвиг согласовали.
+            Работы сделали качественно, сборка бруса аккуратная, дом выглядит отлично.
+          </p>
+
+          <div class="review__meta">
+            <span class="tag">Сроки</span>
+            <span class="tag">Качество</span>
+          </div>
+        </article>
+
+        <!-- 9 -->
+        <article class="review" data-stars="5" data-tags="service quality">
+          <div class="review__top">
+            <div class="person">
+              <div class="avatar">ТА</div>
+              <div class="who">
+                <b>Татьяна А.</b>
+                <span>Пушкино • газобетон</span>
+              </div>
+            </div>
+            <div class="badge">Проверенный заказ</div>
+          </div>
+
+          <div class="review__stars">
+            <div class="stars" aria-label="5 из 5">
+              <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+            </div>
+            <div class="date">22.03.2025</div>
+          </div>
+
+          <p>
+            Дом строили впервые, боялись “разводов”. Здесь всё прозрачно: смета, этапы, акты.
+            На приёмке показали, что где сделано, дали рекомендации по эксплуатации и дальнейшей отделке.
+          </p>
+
+          <div class="review__meta">
+            <span class="tag">Смета</span>
+            <span class="tag">Сервис</span>
+          </div>
+        </article>
+      </section>
+
+      <section class="cta">
+        <div>
+          <h3>Хотите расчёт под ваш участок и бюджет?</h3>
+          <p>Оставьте заявку — подскажем оптимальную технологию и подготовим предварительную смету.</p>
+        </div>
+        <a class="btn" href="request.html">Оставить заявку</a>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer__inner">
+      <div class="muted">© <span data-year></span> ВашДом</div>
+      <div class="muted">Отзывы</div>
+    </div>
+  </footer>
+
+  <script src="site.js"></script>
+
+  <script>
+    (function(){
+      const pills = Array.from(document.querySelectorAll('.pill[data-filter]'));
+      const grid = document.getElementById('reviewsGrid');
+      const cards = Array.from(grid.querySelectorAll('.review'));
+      const search = document.getElementById('searchReviews');
+
+      let active = 'all';
+
+      function apply(){
+        const q = (search.value || '').trim().toLowerCase();
+
+        cards.forEach(card => {
+          const stars = parseInt(card.getAttribute('data-stars') || '0', 10);
+          const tags = (card.getAttribute('data-tags') || '').toLowerCase();
+          const text = (card.innerText || '').toLowerCase();
+
+          let ok = true;
+
+          if (active === '5') ok = stars === 5;
+          else if (active === '4') ok = stars >= 4;
+          else if (active === 'term') ok = tags.includes('term');
+          else if (active === 'quality') ok = tags.includes('quality');
+          else if (active === 'service') ok = tags.includes('service');
+
+          if (ok && q) ok = text.includes(q);
+
+          card.classList.toggle('is-hidden', !ok);
+        });
+      }
+
+      pills.forEach(p => {
+        p.addEventListener('click', () => {
+          pills.forEach(x => x.classList.remove('is-active'));
+          p.classList.add('is-active');
+          active = p.getAttribute('data-filter') || 'all';
+          apply();
+        });
+      });
+
+      search.addEventListener('input', apply);
+      apply();
+    })();
+  </script>
+</body>
+</html>

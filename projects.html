@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ВашДом — Проекты</title>
+  <link rel="stylesheet" href="site.css" />
+
+  <style>
+    .project__img.carousel::after{ content:none !important; }
+
+    .project__img.carousel{
+      position:relative;
+      overflow:hidden;
+      height:170px;
+      border-bottom: 1px solid rgba(234,255,245,.10);
+      background: rgba(255,255,255,.03);
+      user-select:none;
+      touch-action: pan-y;
+      cursor: zoom-in;
+    }
+    .project__img.carousel img{
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      opacity:0;
+      transition: opacity .20s ease;
+      pointer-events:none;
+    }
+    .project__img.carousel img.is-active{ opacity:1; }
+
+    .project__img.carousel .car-btn{
+      position:absolute;
+      top:50%;
+      transform:translateY(-50%);
+      width:42px;height:42px;
+      border-radius:999px;
+      border:1px solid rgba(234,255,245,.22);
+      background: rgba(160,160,160,.25);
+      color: rgba(234,255,245,.98);
+      font-size:24px;
+      line-height:1;
+      display:flex;align-items:center;justify-content:center;
+      cursor:pointer;
+      z-index:10;
+      pointer-events:auto;
+    }
+    .project__img.carousel .car-btn:hover{ background: rgba(190,190,190,.32); }
+    .project__img.carousel .car-btn.prev{ left:10px; }
+    .project__img.carousel .car-btn.next{ right:10px; }
+
+    .project__img.carousel .car-dots{
+      position:absolute;
+      left:50%;
+      bottom:10px;
+      transform:translateX(-50%);
+      display:flex;gap:8px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(234,255,245,.14);
+      background: rgba(0,0,0,.22);
+      z-index:10;
+      pointer-events:auto;
+    }
+    .project__img.carousel .car-dot{
+      width:8px;height:8px;border-radius:999px;
+      border:1px solid rgba(234,255,245,.35);
+      background: rgba(234,255,245,.18);
+      cursor:pointer;
+    }
+    .project__img.carousel .car-dot.is-active{
+      background: rgba(47,227,164,.95);
+      border-color: rgba(47,227,164,.65);
+    }
+
+    /* ===== fullscreen lightbox (без стрелок) ===== */
+    .lightbox{
+      position:fixed;
+      inset:0;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      background: rgba(0,0,0,.82);
+      z-index:9999;
+      padding:18px;
+    }
+    .lightbox.is-open{ display:flex; }
+
+    .lb-inner{
+      width:min(1100px, 94vw);
+      max-height: 92vh;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+
+    .lb-top{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      color: rgba(234,255,245,.92);
+    }
+    .lb-title{
+      font-weight:900;
+      font-size:14px;
+      color: rgba(234,255,245,.86);
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+    .lb-counter{
+      font-size:13px;
+      color: rgba(234,255,245,.72);
+      white-space:nowrap;
+    }
+    .lb-close{
+      width:40px;height:40px;
+      border-radius:999px;
+      border:1px solid rgba(234,255,245,.22);
+      background: rgba(160,160,160,.18);
+      color: rgba(234,255,245,.98);
+      cursor:pointer;
+      font-size:20px;
+      line-height:1;
+    }
+    .lb-close:hover{ background: rgba(190,190,190,.26); }
+
+    .lb-frame{
+      position:relative;
+      border-radius:18px;
+      overflow:hidden;
+      border:1px solid rgba(234,255,245,.16);
+      background: rgba(0,0,0,.25);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      max-height: 86vh;
+      touch-action: pan-y;
+    }
+
+    .lb-img{
+      max-width: 94vw;
+      max-height: 86vh;
+      width:auto;height:auto;
+      object-fit:contain;
+      display:block;
+      pointer-events:none;
+    }
+
+    /* полностью скрываем кнопки-стрелки, если вдруг где-то остались */
+    .lb-nav{ display:none !important; }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="wrap topbar__inner">
+      <div class="brand">
+        <div class="brand__logo">ВД</div>
+        <div>
+          <div class="brand__name">ВашДом</div>
+          <div class="brand__tag">Проекты</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <a href="index.html">Главная</a>
+        <a href="about.html">О компании</a>
+        <a href="projects.html">Проекты</a>
+        <a href="house3d.html">3D калькулятор</a>
+        <a href="reviews.html">Отзывы</a>
+        <a href="request.html">Заявка</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="wrap">
+      <div class="section__head">
+        <h1>Проекты</h1>
+        <p class="muted">Нажмите на фото — откроется полноэкранно. Листание: ← → (клавиатура) или свайп.</p>
+      </div>
+
+      <div class="gallery">
+
+        <article class="project">
+          <div class="project__img carousel" data-prj-carousel id="car-aurora">
+            <img src="img/aurora/fasad1.jpg" alt="aurora — фото 1" loading="lazy" />
+            <img src="img/aurora/fasad2.jpg" alt="aurora — фото 2" loading="lazy" />
+            <img src="img/aurora/fasad3.jpg" alt="aurora — фото 3" loading="lazy" />
+            <img src="img/aurora/fasad4.jpg" alt="aurora — фото 4" loading="lazy" />
+            <img src="img/aurora/vid1.jpg"   alt="aurora — фото 5" loading="lazy" />
+            <img src="img/aurora/vid2.jpg"   alt="aurora — фото 6" loading="lazy" />
+            <img src="img/aurora/vid3.jpg"   alt="aurora — фото 7" loading="lazy" />
+            <img src="img/aurora/vid4.jpg"   alt="aurora — фото 8" loading="lazy" />
+            <img src="img/aurora/etag1.jpg"  alt="aurora — фото 9" loading="lazy" />
+            <button class="car-btn prev" type="button">‹</button>
+            <button class="car-btn next" type="button">›</button>
+            <div class="car-dots"></div>
+          </div>
+          <div class="project__body">
+            <h3 class="project__title">aurora</h3>
+            <p class="project__meta">Фасады • виды • план</p>
+            <div class="project__chips"><span class="chip">Галерея</span><span class="chip">Фото</span><span class="chip">План</span></div>
+          </div>
+        </article>
+
+        <article class="project">
+          <div class="project__img carousel" data-prj-carousel id="car-compact">
+            <img src="img/compact/fasad1%281%29.jpg" alt="compact — фото 1" loading="lazy" />
+            <img src="img/compact/fasad2%281%29.jpg" alt="compact — фото 2" loading="lazy" />
+            <img src="img/compact/fasad3%281%29.jpg" alt="compact — фото 3" loading="lazy" />
+            <img src="img/compact/fasad4%281%29.jpg" alt="compact — фото 4" loading="lazy" />
+            <img src="img/compact/vid1%281%29.jpg"   alt="compact — фото 5" loading="lazy" />
+            <img src="img/compact/vid2%281%29.jpg"   alt="compact — фото 6" loading="lazy" />
+            <img src="img/compact/vid3%281%29.jpg"   alt="compact — фото 7" loading="lazy" />
+            <img src="img/compact/vid4%281%29.jpg"   alt="compact — фото 8" loading="lazy" />
+            <img src="img/compact/etag1%281%29.jpg"  alt="compact — фото 9" loading="lazy" />
+            <button class="car-btn prev" type="button">‹</button>
+            <button class="car-btn next" type="button">›</button>
+            <div class="car-dots"></div>
+          </div>
+          <div class="project__body">
+            <h3 class="project__title">compact</h3>
+            <p class="project__meta">Фасады • виды • план</p>
+            <div class="project__chips"><span class="chip">Галерея</span><span class="chip">Фото</span><span class="chip">План</span></div>
+          </div>
+        </article>
+
+        <article class="project">
+          <div class="project__img carousel" data-prj-carousel id="car-green">
+            <img src="img/green/fasad1%283%29.jpg" alt="green — фото 1" loading="lazy" />
+            <img src="img/green/fasad2%283%29.jpg" alt="green — фото 2" loading="lazy" />
+            <img src="img/green/fasad3%283%29.jpg" alt="green — фото 3" loading="lazy" />
+            <img src="img/green/fasad4%283%29.jpg" alt="green — фото 4" loading="lazy" />
+            <img src="img/green/vid1%283%29.jpg"   alt="green — фото 5" loading="lazy" />
+            <img src="img/green/vid2%283%29.jpg"   alt="green — фото 6" loading="lazy" />
+            <img src="img/green/vid3%283%29.jpg"   alt="green — фото 7" loading="lazy" />
+            <img src="img/green/vid4%283%29.jpg"   alt="green — фото 8" loading="lazy" />
+            <img src="img/green/etag1%283%29.jpg"  alt="green — фото 9" loading="lazy" />
+            <button class="car-btn prev" type="button">‹</button>
+            <button class="car-btn next" type="button">›</button>
+            <div class="car-dots"></div>
+          </div>
+          <div class="project__body">
+            <h3 class="project__title">green</h3>
+            <p class="project__meta">Фасады • виды • план</p>
+            <div class="project__chips"><span class="chip">Галерея</span><span class="chip">Фото</span><span class="chip">План</span></div>
+          </div>
+        </article>
+
+        <article class="project">
+          <div class="project__img carousel" data-prj-carousel id="car-lime">
+            <img src="img/lime/fasad1%282%29.jpg" alt="lime — фото 1" loading="lazy" />
+            <img src="img/lime/fasad2%282%29.jpg" alt="lime — фото 2" loading="lazy" />
+            <img src="img/lime/fasad3%282%29.jpg" alt="lime — фото 3" loading="lazy" />
+            <img src="img/lime/fasad4%282%29.jpg" alt="lime — фото 4" loading="lazy" />
+            <img src="img/lime/vid1%282%29.jpg"   alt="lime — фото 5" loading="lazy" />
+            <img src="img/lime/vid2%282%29.jpg"   alt="lime — фото 6" loading="lazy" />
+            <img src="img/lime/vid3%282%29.jpg"   alt="lime — фото 7" loading="lazy" />
+            <img src="img/lime/vid4%282%29.jpg"   alt="lime — фото 8" loading="lazy" />
+            <img src="img/lime/etag1%282%29.jpg"  alt="lime — фото 9" loading="lazy" />
+            <button class="car-btn prev" type="button">‹</button>
+            <button class="car-btn next" type="button">›</button>
+            <div class="car-dots"></div>
+          </div>
+          <div class="project__body">
+            <h3 class="project__title">lime</h3>
+            <p class="project__meta">Фасады • виды • план</p>
+            <div class="project__chips"><span class="chip">Галерея</span><span class="chip">Фото</span><span class="chip">План</span></div>
+          </div>
+        </article>
+
+        <article class="project">
+          <div class="project__img carousel" data-prj-carousel id="car-pine">
+            <img src="img/pine/fasad1%285%29.jpg" alt="pine — фото 1" loading="lazy" />
+            <img src="img/pine/fasad2%285%29.jpg" alt="pine — фото 2" loading="lazy" />
+            <img src="img/pine/fasad3%285%29.jpg" alt="pine — фото 3" loading="lazy" />
+            <img src="img/pine/fasad4%285%29.jpg" alt="pine — фото 4" loading="lazy" />
+            <img src="img/pine/vid1%285%29.jpg"   alt="pine — фото 5" loading="lazy" />
+            <img src="img/pine/vid2%285%29.jpg"   alt="pine — фото 6" loading="lazy" />
+            <img src="img/pine/vid3%285%29.jpg"   alt="pine — фото 7" loading="lazy" />
+            <img src="img/pine/vid4%285%29.jpg"   alt="pine — фото 8" loading="lazy" />
+            <img src="img/pine/etag1%285%29.jpg"  alt="pine — фото 9" loading="lazy" />
+            <button class="car-btn prev" type="button">‹</button>
+            <button class="car-btn next" type="button">›</button>
+            <div class="car-dots"></div>
+          </div>
+          <div class="project__body">
+            <h3 class="project__title">pine</h3>
+            <p class="project__meta">Фасады • виды • план</p>
+            <div class="project__chips"><span class="chip">Галерея</span><span class="chip">Фото</span><span class="chip">План</span></div>
+          </div>
+        </article>
+
+        <article class="project">
+          <div class="project__img carousel" data-prj-carousel id="car-stone">
+            <img src="img/stone/fasad1%286%29.jpg" alt="stone — фото 1" loading="lazy" />
+            <img src="img/stone/fasad2%286%29.jpg" alt="stone — фото 2" loading="lazy" />
+            <img src="img/stone/fasad3%286%29.jpg" alt="stone — фото 3" loading="lazy" />
+            <img src="img/stone/fasad4%286%29.jpg" alt="stone — фото 4" loading="lazy" />
+            <img src="img/stone/vid1%286%29.jpg"   alt="stone — фото 5" loading="lazy" />
+            <img src="img/stone/vid2%286%29.jpg"   alt="stone — фото 6" loading="lazy" />
+            <img src="img/stone/vid3%286%29.jpg"   alt="stone — фото 7" loading="lazy" />
+            <img src="img/stone/vid4%286%29.jpg"   alt="stone — фото 8" loading="lazy" />
+            <img src="img/stone/etag1%286%29.jpg"  alt="stone — фото 9" loading="lazy" />
+            <img src="img/stone/etag2%281%29.jpg"  alt="stone — фото 10" loading="lazy" />
+            <button class="car-btn prev" type="button">‹</button>
+            <button class="car-btn next" type="button">›</button>
+            <div class="car-dots"></div>
+          </div>
+          <div class="project__body">
+            <h3 class="project__title">stone</h3>
+            <p class="project__meta">Фасады • виды • планы</p>
+            <div class="project__chips"><span class="chip">Галерея</span><span class="chip">Фото</span><span class="chip">2 плана</span></div>
+          </div>
+        </article>
+
+        <article class="project">
+          <div class="project__img carousel" data-prj-carousel id="car-urban">
+            <img src="img/urban/fasad1%287%29.jpg" alt="urban — фото 1" loading="lazy" />
+            <img src="img/urban/fasad2%287%29.jpg" alt="urban — фото 2" loading="lazy" />
+            <img src="img/urban/fasad3%287%29.jpg" alt="urban — фото 3" loading="lazy" />
+            <img src="img/urban/fasad4%287%29.jpg" alt="urban — фото 4" loading="lazy" />
+            <img src="img/urban/vid1%287%29.jpg"   alt="urban — фото 5" loading="lazy" />
+            <img src="img/urban/vid2%287%29.jpg"   alt="urban — фото 6" loading="lazy" />
+            <img src="img/urban/vid3%287%29.jpg"   alt="urban — фото 7" loading="lazy" />
+            <img src="img/urban/vid4%287%29.jpg"   alt="urban — фото 8" loading="lazy" />
+            <img src="img/urban/etag1%287%29.jpg"  alt="urban — фото 9" loading="lazy" />
+            <button class="car-btn prev" type="button">‹</button>
+            <button class="car-btn next" type="button">›</button>
+            <div class="car-dots"></div>
+          </div>
+          <div class="project__body">
+            <h3 class="project__title">urban</h3>
+            <p class="project__meta">Фасады • виды • план</p>
+            <div class="project__chips"><span class="chip">Галерея</span><span class="chip">Фото</span><span class="chip">План</span></div>
+          </div>
+        </article>
+
+        <!-- ✅ ОБНОВЛЕНО: wood -->
+        <article class="project">
+          <div class="project__img carousel" data-prj-carousel id="car-wood">
+            <img src="img/wood/faswad1%20%281%29.jpg" alt="wood — фото 1" loading="lazy" />
+            <img src="img/wood/faswad2%20%281%29.jpg" alt="wood — фото 2" loading="lazy" />
+            <img src="img/wood/fawad4%20%281%29.jpg"  alt="wood — фото 3" loading="lazy" />
+            <img src="img/wood/viwwd1%20%281%29.jpg"  alt="wood — фото 4" loading="lazy" />
+            <img src="img/wood/vwid2%20%281%29.jpg"   alt="wood — фото 5" loading="lazy" />
+            <img src="img/wood/viwd3%20%281%29.jpg"   alt="wood — фото 6" loading="lazy" />
+            <img src="img/wood/vid4%20%281%29.jpg"    alt="wood — фото 7" loading="lazy" />
+            <img src="img/wood/w.jpg"                 alt="wood — фото 8" loading="lazy" />
+            <img src="img/wood/ewtag1%20%281%29.jpg"  alt="wood — фото 9" loading="lazy" />
+            <button class="car-btn prev" type="button">‹</button>
+            <button class="car-btn next" type="button">›</button>
+            <div class="car-dots"></div>
+          </div>
+          <div class="project__body">
+            <h3 class="project__title">wood</h3>
+            <p class="project__meta">Фасады • виды • план</p>
+            <div class="project__chips"><span class="chip">Галерея</span><span class="chip">Фото</span><span class="chip">План</span></div>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer__inner">
+      <div class="muted">© <span data-year></span> ВашДом</div>
+      <div class="muted">Проекты</div>
+    </div>
+  </footer>
+
+  <script src="site.js"></script>
+
+  <script>
+    (function(){
+      const qs = (s, r=document) => r.querySelector(s);
+      const qsa = (s, r=document) => Array.from(r.querySelectorAll(s));
+
+      // Lightbox (без кнопок-стрелок)
+      const lb = (() => {
+        const root = document.createElement('div');
+        root.className = 'lightbox';
+        root.innerHTML = `
+          <div class="lb-inner" role="dialog" aria-modal="true">
+            <div class="lb-top">
+              <div class="lb-title" id="lbTitle">Фото</div>
+              <div class="lb-counter" id="lbCounter">1 / 1</div>
+              <button class="lb-close" type="button" aria-label="Закрыть">×</button>
+            </div>
+            <div class="lb-frame" id="lbFrame">
+              <img class="lb-img" id="lbImg" alt="" />
+              <!-- стрелок нет -->
+            </div>
+          </div>
+        `;
+        document.body.appendChild(root);
+
+        const imgEl = qs('#lbImg', root);
+        const titleEl = qs('#lbTitle', root);
+        const counterEl = qs('#lbCounter', root);
+        const closeBtn = qs('.lb-close', root);
+        const frame = qs('#lbFrame', root);
+        const inner = qs('.lb-inner', root);
+
+        let items = [];
+        let idx = 0;
+        const wrap = (n) => (n + items.length) % items.length;
+
+        function render(){
+          if (!items.length) return;
+          const it = items[idx];
+          imgEl.src = it.src;
+          imgEl.alt = it.alt || '';
+          titleEl.textContent = it.alt || 'Фото';
+          counterEl.textContent = (idx + 1) + ' / ' + items.length;
+        }
+
+        function open(newItems, startIndex){
+          items = newItems || [];
+          if (!items.length) return;
+          idx = Math.max(0, Math.min(items.length - 1, startIndex || 0));
+          render();
+          root.classList.add('is-open');
+          document.body.style.overflow = 'hidden';
+        }
+
+        function close(){
+          root.classList.remove('is-open');
+          document.body.style.overflow = '';
+          imgEl.src = '';
+          items = [];
+          idx = 0;
+        }
+
+        function prev(){ idx = wrap(idx - 1); render(); }
+        function next(){ idx = wrap(idx + 1); render(); }
+
+        closeBtn.addEventListener('click', (e)=>{ e.stopPropagation(); close(); });
+
+        // клики внутри не закрывают
+        inner.addEventListener('click', (e)=> e.stopPropagation());
+        frame.addEventListener('click', (e)=> e.stopPropagation());
+
+        // закрытие только по фону
+        root.addEventListener('click', (e)=>{ if (e.target === root) close(); });
+
+        // клавиши
+        window.addEventListener('keydown', (e) => {
+          if (!root.classList.contains('is-open')) return;
+          if (e.key === 'Escape') close();
+          if (e.key === 'ArrowLeft') prev();
+          if (e.key === 'ArrowRight') next();
+        });
+
+        // swipe
+        let down=false, sx=0, dx=0;
+        frame.addEventListener('pointerdown', (e)=>{ down=true; sx=e.clientX; dx=0; frame.setPointerCapture(e.pointerId); });
+        frame.addEventListener('pointermove', (e)=>{ if(!down) return; dx=e.clientX - sx; });
+        frame.addEventListener('pointerup', ()=>{ if(!down) return; down=false; if (Math.abs(dx) > 55) (dx>0?prev():next()); });
+        frame.addEventListener('pointercancel', ()=>{ down=false; });
+
+        return { open };
+      })();
+
+      function initCarousel(root){
+        const imgs = qsa('img', root);
+        const prev = qs('.car-btn.prev', root);
+        const next = qs('.car-btn.next', root);
+        const dotsWrap = qs('.car-dots', root);
+        if (!imgs.length) return;
+
+        let i = 0;
+        function render(){
+          imgs.forEach((img, idx) => img.classList.toggle('is-active', idx === i));
+          if (dotsWrap){
+            qsa('.car-dot', dotsWrap).forEach((d, idx) => d.classList.toggle('is-active', idx === i));
+          }
+        }
+        function go(n){ i = (n + imgs.length) % imgs.length; render(); }
+
+        if (dotsWrap){
+          dotsWrap.innerHTML = '';
+          imgs.forEach((_, idx)=>{
+            const b = document.createElement('button');
+            b.type='button';
+            b.className = 'car-dot' + (idx===0 ? ' is-active' : '');
+            b.addEventListener('click', (e)=>{ e.stopPropagation(); go(idx); });
+            dotsWrap.appendChild(b);
+          });
+        }
+
+        prev.addEventListener('click', (e)=>{ e.stopPropagation(); go(i-1); });
+        next.addEventListener('click', (e)=>{ e.stopPropagation(); go(i+1); });
+
+        root.addEventListener('click', (e)=>{
+          if (e.target.closest('.car-btn, .car-dots')) return;
+          const items = imgs.map(x => ({ src: x.getAttribute('src'), alt: x.getAttribute('alt') || '' }));
+          lb.open(items, i);
+        });
+
+        let down=false, sx=0, dx=0;
+        root.addEventListener('pointerdown', (e)=>{
+          if (e.target.closest('.car-btn, .car-dots')) return;
+          down=true; sx=e.clientX; dx=0;
+          root.setPointerCapture(e.pointerId);
+        });
+        root.addEventListener('pointermove', (e)=>{ if(!down) return; dx=e.clientX - sx; });
+        root.addEventListener('pointerup', ()=>{
+          if(!down) return; down=false;
+          if (Math.abs(dx) > 45) go(dx>0 ? i-1 : i+1);
+        });
+        root.addEventListener('pointercancel', ()=>{ down=false; });
+
+        go(0);
+      }
+
+      qsa('[data-prj-carousel]').forEach(initCarousel);
+    })();
+  </script>
+</body>
+</html>
